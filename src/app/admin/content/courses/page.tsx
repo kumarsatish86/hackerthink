@@ -20,8 +20,49 @@ interface Course {
   lesson_count: number;
   is_featured: boolean;
   published: boolean;
+  featured_image_url?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+function CourseCoverThumb({
+  title,
+  imageUrl,
+}: {
+  title: string;
+  imageUrl?: string | null;
+}) {
+  const initials = title
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('');
+
+  if (imageUrl) {
+    return (
+      <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-lg bg-gray-100 ring-1 ring-black/5 sm:h-24 sm:w-40">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imageUrl} alt="" className="h-full w-full object-cover" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-slate-800 via-red-700 to-rose-600 ring-1 ring-black/5 sm:h-24 sm:w-40">
+      <div
+        className="absolute inset-0 opacity-30"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.35'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E\")",
+        }}
+      />
+      <div className="relative text-center">
+        <div className="text-lg font-black tracking-wide text-white/95 sm:text-xl">{initials || 'HT'}</div>
+        <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-white/70">No cover</div>
+      </div>
+    </div>
+  );
 }
 
 // Separate component that uses useSearchParams
@@ -511,187 +552,200 @@ function CoursesContent() {
       {/* Render different content based on the tab */}
       {tab === 'all' && (
         // Courses table with pagination
-        <div className="bg-white shadow overflow-hidden sm:rounded-md">
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           {paginatedCourses.length > 0 ? (
             <>
               {/* Table Header */}
-              <div className="bg-gray-50 px-4 py-3 border-b border-gray-200">
+              <div className="border-b border-gray-200 bg-gray-50/80 px-4 py-3">
                 <div className="flex items-center">
                   <input
                     type="checkbox"
                     checked={selectedCourses.length === paginatedCourses.length && paginatedCourses.length > 0}
                     onChange={handleSelectAll}
-                    className="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                    className="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500"
                   />
                   <span className="ml-2 text-sm font-medium text-gray-700">Select All</span>
                 </div>
               </div>
-              
+
               {/* Courses List */}
-              <ul className="divide-y divide-gray-200">
-                {paginatedCourses.map((course) => (
-                <li key={course.id} className={selectedCourses.includes(course.id) ? 'bg-red-50' : ''}>
-                  <div className="px-4 py-4 sm:px-6">
-                    <div className="flex items-start space-x-3">
-                      <input
-                        type="checkbox"
-                        checked={selectedCourses.includes(course.id)}
-                        onChange={() => handleSelectCourse(course.id)}
-                        className="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded mt-1"
-                      />
-                      <div className="flex-1 min-w-0">
-                        {/* Course Status Badges */}
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            course.published ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-                          }`}>
-                            {course.published ? 'Published' : 'Draft'}
-                          </span>
-                          
-                          {course.is_featured && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                              Featured
-                            </span>
-                          )}
-                          
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            course.level === 'Beginner' ? 'bg-blue-100 text-blue-800' : 
-                            course.level === 'Intermediate' ? 'bg-orange-100 text-orange-800' : 
-                            'bg-red-100 text-red-800'
-                          }`}>
-                            {course.level}
-                          </span>
-                        </div>
-                        
-                        {/* Course Title */}
-                        <Link href={`/admin/content/courses/${course.id}`}>
-                          <h3 className="text-lg font-medium text-red-600 truncate hover:underline">
-                            {course.title}
-                          </h3>
-                        </Link>
-                        
-                        {/* Course Description */}
-                        <p className="mt-1 text-sm text-gray-500 line-clamp-2">
-                          {course.short_description || 'No description provided'}
-                        </p>
-                        
-                        {/* Course Stats */}
-                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
-                          <div className="flex items-center">
-                            <svg className="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                              <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
-                            </svg>
-                            <span>{course.author_name || 'Unknown author'}</span>
-                          </div>
-                          
-                          <div className="flex items-center">
-                            <svg className="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                            </svg>
-                            <span>{formatDuration(course.duration)}</span>
-                          </div>
-                          
-                          <div className="flex items-center">
-                            <svg className="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                              <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                            </svg>
-                            <span>{course.section_count} {course.section_count === 1 ? 'section' : 'sections'}</span>
-                          </div>
-                          
-                          <div className="flex items-center">
-                            <svg className="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                              <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" />
-                            </svg>
-                            <span>{course.chapter_count} {course.chapter_count === 1 ? 'chapter' : 'chapters'}</span>
-                          </div>
-                          
-                          <div className="flex items-center">
-                            <svg className="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                              <path fillRule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
-                            </svg>
-                            <span>
-                              {course.price > 0 ? (
-                                <>
-                                  {course.discount_price ? (
-                                    <span>
-                                      <span className="line-through">${course.price.toFixed(2)}</span>
-                                      {' '}
-                                      <span className="font-medium text-green-600">${course.discount_price.toFixed(2)}</span>
-                                    </span>
+              <ul className="divide-y divide-gray-100">
+                {paginatedCourses.map((course) => {
+                  const lessonCount = course.lesson_count ?? course.chapter_count ?? 0;
+                  return (
+                    <li
+                      key={course.id}
+                      className={`transition-colors ${
+                        selectedCourses.includes(course.id) ? 'bg-red-50/70' : 'hover:bg-gray-50/80'
+                      }`}
+                    >
+                      <div className="px-4 py-4 sm:px-5">
+                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+                          <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
+                            <input
+                              type="checkbox"
+                              checked={selectedCourses.includes(course.id)}
+                              onChange={() => handleSelectCourse(course.id)}
+                              className="mt-8 h-4 w-4 shrink-0 rounded border-gray-300 text-red-600 focus:ring-red-500"
+                            />
+
+                            <Link
+                              href={`/admin/content/courses/${course.id}`}
+                              className="shrink-0 transition hover:opacity-90"
+                            >
+                              <CourseCoverThumb
+                                title={course.title}
+                                imageUrl={course.featured_image_url}
+                              />
+                            </Link>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                                <span
+                                  className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                                    course.published
+                                      ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20'
+                                      : 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/20'
+                                  }`}
+                                >
+                                  {course.published ? 'Published' : 'Draft'}
+                                </span>
+
+                                {course.is_featured ? (
+                                  <span className="inline-flex items-center rounded-md bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700 ring-1 ring-violet-600/20">
+                                    Featured
+                                  </span>
+                                ) : null}
+
+                                <span
+                                  className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ${
+                                    course.level === 'Beginner'
+                                      ? 'bg-sky-50 text-sky-700 ring-sky-600/20'
+                                      : course.level === 'Intermediate'
+                                        ? 'bg-orange-50 text-orange-700 ring-orange-600/20'
+                                        : 'bg-rose-50 text-rose-700 ring-rose-600/20'
+                                  }`}
+                                >
+                                  {course.level}
+                                </span>
+
+                                {!course.featured_image_url ? (
+                                  <span className="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600 ring-1 ring-gray-500/10">
+                                    Missing cover
+                                  </span>
+                                ) : null}
+                              </div>
+
+                              <Link href={`/admin/content/courses/${course.id}`}>
+                                <h3 className="truncate text-base font-semibold text-gray-900 hover:text-red-600 sm:text-lg">
+                                  {course.title}
+                                </h3>
+                              </Link>
+
+                              <p className="mt-1 line-clamp-2 text-sm text-gray-500">
+                                {course.short_description || 'No description provided'}
+                              </p>
+
+                              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-gray-500 sm:text-sm">
+                                <span className="font-medium text-gray-700">
+                                  {course.author_name || 'Unknown author'}
+                                </span>
+                                <span className="text-gray-300">·</span>
+                                <span>{formatDuration(course.duration)}</span>
+                                <span className="text-gray-300">·</span>
+                                <span>
+                                  {course.section_count || 0}{' '}
+                                  {(course.section_count || 0) === 1 ? 'section' : 'sections'}
+                                </span>
+                                <span className="text-gray-300">·</span>
+                                <span>
+                                  {lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}
+                                </span>
+                                <span className="text-gray-300">·</span>
+                                <span className="font-medium text-gray-700">
+                                  {course.price > 0 ? (
+                                    course.discount_price ? (
+                                      <>
+                                        <span className="mr-1 text-gray-400 line-through">
+                                          ${Number(course.price).toFixed(2)}
+                                        </span>
+                                        <span className="text-emerald-600">
+                                          ${Number(course.discount_price).toFixed(2)}
+                                        </span>
+                                      </>
+                                    ) : (
+                                      `$${Number(course.price).toFixed(2)}`
+                                    )
                                   ) : (
-                                    <span>${course.price.toFixed(2)}</span>
+                                    'Free'
                                   )}
-                                </>
-                              ) : (
-                                <span>Free</span>
-                              )}
-                            </span>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 lg:justify-end lg:pl-2">
+                            <button
+                              onClick={() => handlePublishToggle(course.id, course.published)}
+                              disabled={actionLoading}
+                              className={`inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold shadow-sm disabled:opacity-50 ${
+                                course.published
+                                  ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-600/20 hover:bg-amber-100'
+                                  : 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600/20 hover:bg-emerald-100'
+                              }`}
+                            >
+                              {course.published ? 'Unpublish' : 'Publish'}
+                            </button>
+
+                            <button
+                              onClick={() => handleFeaturedToggle(course.id, course.is_featured)}
+                              disabled={actionLoading}
+                              className={`inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold shadow-sm disabled:opacity-50 ${
+                                course.is_featured
+                                  ? 'bg-violet-50 text-violet-800 ring-1 ring-violet-600/20 hover:bg-violet-100'
+                                  : 'bg-gray-50 text-gray-700 ring-1 ring-gray-500/15 hover:bg-gray-100'
+                              }`}
+                            >
+                              {course.is_featured ? 'Unfeature' : 'Feature'}
+                            </button>
+
+                            <Link
+                              href={`/admin/content/courses/${course.id}/edit`}
+                              className="inline-flex items-center rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-700"
+                            >
+                              Edit
+                            </Link>
+
+                            {deleteConfirm === course.id ? (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={() => handleDelete(course.id)}
+                                  disabled={actionLoading}
+                                  className="inline-flex items-center rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-50"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  onClick={() => setDeleteConfirm(null)}
+                                  className="inline-flex items-center rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => setDeleteConfirm(course.id)}
+                                className="inline-flex items-center rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-600/20 hover:bg-rose-100"
+                              >
+                                Delete
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>
-                      
-                      {/* Action Buttons */}
-                      <div className="mt-4 sm:mt-0 sm:ml-4 flex flex-wrap items-center gap-2">
-                        <button
-                          onClick={() => handlePublishToggle(course.id, course.published)}
-                          disabled={actionLoading}
-                          className={`inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm ${
-                            course.published
-                              ? 'text-yellow-700 bg-yellow-100 hover:bg-yellow-200'
-                              : 'text-green-700 bg-green-100 hover:bg-green-200'
-                          } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50`}
-                        >
-                          {course.published ? 'Unpublish' : 'Publish'}
-                        </button>
-                        
-                        <button
-                          onClick={() => handleFeaturedToggle(course.id, course.is_featured)}
-                          disabled={actionLoading}
-                          className={`inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm ${
-                            course.is_featured
-                              ? 'text-purple-700 bg-purple-100 hover:bg-purple-200'
-                              : 'text-gray-700 bg-gray-100 hover:bg-gray-200'
-                          } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50`}
-                        >
-                          {course.is_featured ? 'Unfeature' : 'Feature'}
-                        </button>
-                        
-                        <Link
-                          href={`/admin/content/courses/${course.id}`}
-                          className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                        >
-                          Edit
-                        </Link>
-                        
-                        {deleteConfirm === course.id ? (
-                          <div className="flex items-center space-x-2">
-                            <button
-                              onClick={() => handleDelete(course.id)}
-                              disabled={actionLoading}
-                              className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50"
-                            >
-                              Confirm
-                            </button>
-                            <button
-                              onClick={() => setDeleteConfirm(null)}
-                              className="inline-flex items-center px-3 py-1.5 border border-gray-300 text-xs font-medium rounded shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => setDeleteConfirm(course.id)}
-                            className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                          >
-                            Delete
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              ))}
+                    </li>
+                  );
+                })}
               </ul>
               
               {/* Pagination Controls */}
