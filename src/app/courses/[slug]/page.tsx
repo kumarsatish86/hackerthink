@@ -260,136 +260,146 @@ export default function CourseDetail() {
       {/* Add structured data */}
       {structuredData && <StructuredData data={structuredData} />}
       
-      {/* Hero Section with Animated Elements */}
-      <div className="relative bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 text-white overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute w-full h-full" style={{ 
-            backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
-            backgroundSize: '60px 60px'
-          }}></div>
+      {/* Hero — cover-led atmosphere */}
+      <div className="relative overflow-hidden text-white">
+        {/* Full-bleed cover / fallback gradient */}
+        <div className="absolute inset-0">
+          {course.featured_image ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={course.featured_image}
+                alt=""
+                aria-hidden="true"
+                className="h-full w-full scale-105 object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-indigo-950/88 to-indigo-900/70" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-slate-950/40" />
+            </>
+          ) : (
+            <div className="h-full w-full bg-gradient-to-br from-indigo-950 via-indigo-900 to-violet-900" />
+          )}
+          <div
+            className="absolute inset-0 opacity-[0.12]"
+            style={{
+              backgroundImage:
+                "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.35'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
+              backgroundSize: '48px 48px',
+            }}
+          />
         </div>
 
-        {/* Animated Gradient Blobs */}
-        <div className="absolute top-0 -left-40 w-96 h-96 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-4000"></div>
+        <motion.div
+          className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-fuchsia-500/25 blur-3xl"
+          animate={{ opacity: [0.35, 0.55, 0.35], scale: [1, 1.08, 1] }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.div
+          className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl"
+          animate={{ opacity: [0.25, 0.45, 0.25], x: [0, -20, 0] }}
+          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+        />
 
-        <div className="relative max-w-7xl mx-auto px-4 pt-16 pb-20 sm:px-6 lg:px-8">
-          <motion.div 
-            className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-12"
+        <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pb-16 sm:pt-12 lg:px-8 lg:pb-20">
+          <motion.div
+            className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10"
             initial="hidden"
             animate="visible"
             variants={staggerContainer}
           >
-            {/* Course Info */}
             <motion.div variants={fadeIn} className="lg:w-7/12 xl:w-8/12">
-              <div className="flex flex-wrap items-center gap-2 mb-3">
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                  course.level === 'Beginner' ? 'bg-green-100 text-green-800' : 
-                  course.level === 'Intermediate' ? 'bg-yellow-100 text-yellow-800' : 
-                  'bg-red-100 text-red-800'
-                }`}>
+              <motion.div variants={slideUp} className="mb-5 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-md bg-white/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white ring-1 ring-white/25 backdrop-blur-sm">
+                  Course
+                </span>
+                <span
+                  className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
+                    course.level === 'Beginner'
+                      ? 'bg-emerald-400/20 text-emerald-100 ring-emerald-300/40'
+                      : course.level === 'Intermediate'
+                        ? 'bg-amber-400/20 text-amber-100 ring-amber-300/40'
+                        : 'bg-rose-400/20 text-rose-100 ring-rose-300/40'
+                  }`}
+                >
                   {course.level}
                 </span>
-                
-                {course.is_featured && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                {course.is_featured ? (
+                  <span className="inline-flex items-center rounded-md bg-violet-400/25 px-2.5 py-1 text-xs font-semibold text-violet-100 ring-1 ring-violet-200/40">
                     Featured
                   </span>
-                )}
-              </div>
-              
-              <motion.h1 
-                className="text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-indigo-200"
+                ) : null}
+                {course.price === 0 ? (
+                  <span className="inline-flex items-center rounded-md bg-emerald-500/30 px-2.5 py-1 text-xs font-semibold text-emerald-50 ring-1 ring-emerald-200/50">
+                    Free access
+                  </span>
+                ) : null}
+              </motion.div>
+
+              <motion.h1
+                className="max-w-3xl text-4xl font-black tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-6xl"
                 variants={slideUp}
               >
                 {course.title}
               </motion.h1>
-              
-              <motion.p 
-                className="text-xl text-indigo-100 mb-8 leading-relaxed"
+
+              <motion.p
+                className="mt-4 max-w-2xl text-base leading-relaxed text-indigo-100/95 sm:text-lg"
                 variants={slideUp}
               >
                 {course.short_description}
               </motion.p>
-              
-              <motion.div 
-                className="flex flex-wrap items-center gap-6 text-indigo-100 mb-10"
+
+              <motion.div
+                className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4"
                 variants={staggerContainer}
               >
-                <motion.div variants={slideUp} className="flex items-center">
-                  <div className="h-10 w-10 rounded-full bg-indigo-600/50 flex items-center justify-center mr-3">
-                    <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                      <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-sm opacity-80">Instructor</p>
-                    <p className="font-medium">{course.author_name}</p>
-                  </div>
-                </motion.div>
-                
-                <motion.div variants={slideUp} className="flex items-center">
-                  <div className="h-10 w-10 rounded-full bg-indigo-600/50 flex items-center justify-center mr-3">
-                    <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-sm opacity-80">Duration</p>
-                    <p className="font-medium">{formatDuration(course.duration)}</p>
-                  </div>
-                </motion.div>
-                
-                <motion.div variants={slideUp} className="flex items-center">
-                  <div className="h-10 w-10 rounded-full bg-indigo-600/50 flex items-center justify-center mr-3">
-                    <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                      <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-sm opacity-80">Structure</p>
-                    <p className="font-medium">{course.sections.length} sections, {totalChapters} lessons</p>
-                  </div>
-                </motion.div>
-                
-                <motion.div variants={slideUp} className="flex items-center">
-                  <div className="h-10 w-10 rounded-full bg-indigo-600/50 flex items-center justify-center mr-3">
-                    <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-sm opacity-80">Last Updated</p>
-                    <p className="font-medium">
-                      {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                {[
+                  { label: 'Instructor', value: course.author_name || 'HackerThink' },
+                  { label: 'Duration', value: formatDuration(course.duration) },
+                  {
+                    label: 'Curriculum',
+                    value: `${course.sections.length} sections · ${totalChapters} lessons`,
+                  },
+                  {
+                    label: 'Updated',
+                    value: new Date().toLocaleDateString('en-US', {
+                      month: 'short',
+                      year: 'numeric',
+                    }),
+                  },
+                ].map((item) => (
+                  <motion.div
+                    key={item.label}
+                    variants={slideUp}
+                    className="rounded-xl border border-white/15 bg-white/10 px-3 py-3 shadow-lg shadow-black/10 backdrop-blur-md"
+                  >
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-indigo-200/80">
+                      {item.label}
                     </p>
-                  </div>
-                </motion.div>
+                    <p className="mt-1 truncate text-sm font-semibold text-white">{item.value}</p>
+                  </motion.div>
+                ))}
               </motion.div>
-              
-              <motion.div 
-                className="lg:hidden"
-                variants={slideUp}
-              >
-                <EnrollmentCard 
-                  course={course} 
-                  handleEnroll={handleEnroll} 
-                  enrolling={enrolling} 
+
+              <motion.div className="mt-8 lg:hidden" variants={slideUp}>
+                <EnrollmentCard
+                  course={course}
+                  handleEnroll={handleEnroll}
+                  enrolling={enrolling}
+                  showCover={false}
                 />
               </motion.div>
             </motion.div>
-            
-            {/* Desktop Enrollment Card */}
-            <motion.div 
-              variants={slideUp} 
-              className="hidden lg:block lg:w-5/12 xl:w-4/12"
+
+            <motion.div
+              variants={slideUp}
+              className="hidden lg:block lg:w-5/12 xl:w-4/12 lg:translate-y-8"
             >
-              <EnrollmentCard 
-                course={course} 
-                handleEnroll={handleEnroll} 
-                enrolling={enrolling} 
+              <EnrollmentCard
+                course={course}
+                handleEnroll={handleEnroll}
+                enrolling={enrolling}
+                showCover
               />
             </motion.div>
           </motion.div>
@@ -850,18 +860,23 @@ function TabContent({ children, key }: { children: React.ReactNode, key: string 
 }
 
 // Enrollment Card Component
-function EnrollmentCard({ course, handleEnroll, enrolling }: { 
-  course: Course, 
-  handleEnroll: () => Promise<void>, 
-  enrolling: boolean 
+function EnrollmentCard({
+  course,
+  handleEnroll,
+  enrolling,
+  showCover = true,
+}: {
+  course: Course;
+  handleEnroll: () => Promise<void>;
+  enrolling: boolean;
+  showCover?: boolean;
 }) {
-  // Get access to formatDuration and totalChapters
   const formatDuration = (minutes: number): string => {
     if (!minutes) return 'Self-paced';
-    
+
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
-    
+
     if (hours === 0) {
       return `${mins} min`;
     } else if (mins === 0) {
@@ -871,18 +886,29 @@ function EnrollmentCard({ course, handleEnroll, enrolling }: {
     }
   };
 
-  const totalChapters = course?.sections.reduce(
-    (total, section) => total + section.chapters.length, 0
-  ) || 0;
+  const totalChapters =
+    course?.sections.reduce((total, section) => total + section.chapters.length, 0) || 0;
+
+  const coverImage = course.featured_image || '';
 
   return (
-    <motion.div 
-      className="bg-white rounded-2xl shadow-xl overflow-hidden"
-      whileHover={{ y: -5, boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)" }}
+    <motion.div
+      className="overflow-hidden rounded-2xl bg-white shadow-2xl shadow-black/30 ring-1 ring-black/5"
+      whileHover={{ y: -4, boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)' }}
       transition={{ duration: 0.3 }}
     >
-      {/* Removed course preview image section */}
-      
+      {showCover && coverImage ? (
+        <div className="relative aspect-video w-full bg-indigo-100">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={coverImage}
+            alt={course.title}
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent" />
+        </div>
+      ) : null}
+
       <div className="p-6">
         {/* Price Display */}
         <div className="mb-6">
