@@ -87,7 +87,9 @@ export async function POST(request: NextRequest) {
       duration = 0,
       price = 0,
       discount_price = null,
-      prerequisites = null
+      prerequisites = null,
+      featured_image_url = null,
+      author_id = null,
     } = await request.json();
     
     // Validate required fields
@@ -106,8 +108,8 @@ export async function POST(request: NextRequest) {
         .trim();
     }
     
-    // Get author ID
-    const authorId = session.user?.id;
+    // Prefer selected tutor/author; fall back to current admin
+    const authorId = author_id || session.user?.id;
     
     // Validate slug format
     if (!/^[a-z0-9-]+$/.test(finalSlug)) {
@@ -133,11 +135,12 @@ export async function POST(request: NextRequest) {
           content_type,
           status,
           author_id,
+          featured_image_url,
           created_at, 
           updated_at
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        RETURNING id, title, slug, description, body, content_type, status, author_id, created_at, updated_at`,
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        RETURNING id, title, slug, description, body, content_type, status, author_id, featured_image_url, created_at, updated_at`,
         [
           title,
           finalSlug,
@@ -146,6 +149,7 @@ export async function POST(request: NextRequest) {
           'course',
           'published',
           authorId,
+          featured_image_url || null,
         ]
       );
 

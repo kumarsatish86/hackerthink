@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { MediaPicker, MediaItem } from '@/components/MediaPicker';
 
 const TipTapEditor = dynamic(() => import('@/components/TipTapEditor'), {
   ssr: false,
@@ -21,11 +22,16 @@ const inputClass =
 const labelClass = 'block text-sm font-semibold text-gray-900';
 const helpClass = 'mt-1.5 text-xs text-gray-600';
 
+const AUTHOR_ROLES = new Set(['admin', 'author', 'tutor', 'instructor', 'teacher']);
+
 export default function CreateCoursePage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authors, setAuthors] = useState<Array<{ id: string; name: string }>>([]);
+  const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
+  const [imageUrl, setImageUrl] = useState('');
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
@@ -34,7 +40,38 @@ export default function CreateCoursePage() {
     level: 'Beginner',
     price: 0,
     discount_price: 0,
+    featured_image_url: '',
+    author_id: '',
   });
+
+  useEffect(() => {
+    const fetchAuthors = async () => {
+      try {
+        const response = await fetch('/api/admin/users');
+        if (!response.ok) return;
+        const data = await response.json();
+        const authorUsers = (data.users || []).filter((user: { role?: string }) =>
+          AUTHOR_ROLES.has(String(user.role || '').toLowerCase())
+        );
+        setAuthors(
+          authorUsers.map((user: { id: string; name: string }) => ({
+            id: user.id,
+            name: user.name,
+          }))
+        );
+      } catch (err) {
+        console.error('Error fetching authors:', err);
+      }
+    };
+
+    if (status === 'authenticated' && session?.user?.role === 'admin') {
+      fetchAuthors();
+      setFormData((prev) => ({
+        ...prev,
+        author_id: prev.author_id || session.user?.id || '',
+      }));
+    }
+  }, [status, session]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -69,6 +106,29 @@ export default function CreateCoursePage() {
       .trim();
 
     setFormData((prev) => ({ ...prev, slug }));
+  };
+
+  const handleMediaSelect = (media: MediaItem | null) => {
+    setSelectedMedia(media);
+    const url = media?.url || '';
+    setFormData((prev) => ({ ...prev, featured_image_url: url }));
+    setImageUrl(url);
+  };
+
+  const applyImageUrl = () => {
+    const url = imageUrl.trim();
+    setFormData((prev) => ({ ...prev, featured_image_url: url }));
+    setSelectedMedia(
+      url
+        ? { id: 'url', url, type: 'image', title: 'Cover image' }
+        : null
+    );
+  };
+
+  const clearCoverImage = () => {
+    setFormData((prev) => ({ ...prev, featured_image_url: '' }));
+    setSelectedMedia(null);
+    setImageUrl('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -197,6 +257,84 @@ export default function CreateCoursePage() {
               {formData.slug ? (
                 <p className="mt-1 text-xs font-medium text-green-700">Slug: /courses/{formData.slug}</p>
               ) : null}
+            </div>
+
+            <div className="sm:col-span-6">
+              <label htmlFor="author_id" className={labelClass}>
+                Author / Tutor
+              </label>
+              <select
+                id="author_id"
+                name="author_id"
+                value={formData.author_id}
+                onChange={handleChange}
+                className={`mt-1.5 ${inputClass}`}
+              >
+                <option value="">Select an author or tutor</option>
+                {authors.map((author) => (
+                  <option key={author.id} value={author.id}>
+                    {author.name}
+                  </option>
+                ))}
+              </select>
+              <p className={helpClass}>Shown as the course instructor on the public page.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-lg font-semibold text-gray-900">Cover image</h2>
+          <p className={`${helpClass} mb-4`}>
+            Used on course listings and the public course page hero.
+          </p>
+
+          {formData.featured_image_url ? (
+            <div className="mb-4 flex items-center gap-4">
+              <img
+                src={formData.featured_image_url}
+                alt="Course cover"
+                className="h-24 w-40 rounded-lg border border-gray-200 object-cover"
+              />
+              <div>
+                <p className="text-sm text-gray-600">Current cover image</p>
+                <button
+                  type="button"
+                  onClick={clearCoverImage}
+                  className="mt-1 text-sm font-medium text-red-600 hover:text-red-800"
+                >
+                  Remove image
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="mb-4">
+            <label className={labelClass}>Select from media library</label>
+            <div className="mt-1.5">
+              <MediaPicker onSelect={handleMediaSelect} selectedMedia={selectedMedia} />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="cover_image_url" className={labelClass}>
+              Or enter image URL
+            </label>
+            <div className="mt-1.5 flex gap-2">
+              <input
+                id="cover_image_url"
+                type="text"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="/api/uploads/images/cover.jpg or https://…"
+                className={inputClass}
+              />
+              <button
+                type="button"
+                onClick={applyImageUrl}
+                className="shrink-0 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50"
+              >
+                Set
+              </button>
             </div>
           </div>
         </section>

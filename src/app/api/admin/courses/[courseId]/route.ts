@@ -141,6 +141,7 @@ export async function PUT(request: NextRequest) {
         status: 'status',
         published: 'status',
         featured_image_url: 'featured_image_url',
+        author_id: 'author_id',
       };
 
       const contentUpdates = Object.keys(updateData).filter(
@@ -155,6 +156,9 @@ export async function PUT(request: NextRequest) {
         const contentValues = contentUpdates.map((field) => {
           if (field === 'published') {
             return updateData[field] ? 'published' : 'draft';
+          }
+          if (field === 'author_id' || field === 'featured_image_url') {
+            return updateData[field] || null;
           }
           return updateData[field];
         });
